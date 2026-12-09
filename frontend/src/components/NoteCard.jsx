@@ -1,43 +1,35 @@
-import { PenSquare, Trash2Icon } from 'lucide-react';
-import { Link } from 'react-router';
-import { formatDate } from '../lib/utils';
-import api from '../lib/axios';
-import toast from 'react-hot-toast';
+import { Trash2Icon } from "lucide-react";
+import { Link } from "react-router";
+import toast from "react-hot-toast";
+import { formatDate } from "../lib/utils";
+import api from "../lib/axios";
 
 const NoteCard = ({ note, setNotes }) => {
     const handleDelete = async (e, id) => {
         e.preventDefault();
-        if (!window.confirm("Are you sure you want to delete this note?")) return;
+        if (!window.confirm("Delete this note?")) return;
         try {
             await api.delete(`/notes/${id}`);
-            toast.success("Note deleted successfully");
-            setNotes((prev) => prev.filter((note) => note._id !== id));
-        } catch (error) {
-            console.log("Error in hadling delete:", error);
-            toast.error("Failed to delete note");
+            toast.success("Note deleted");
+            setNotes((prev) => prev.filter((n) => n._id !== id));
+        } catch {
+            toast.error("Couldn't delete the note");
         }
     };
 
-    return <Link to={`/note/${note._id}`} className="card bg-base-100 hover:shadow-lg transition-all duration-200 
-      border-t-4 border-solid border-[#00FF9D]">
-        <div className="card-body">
-            <h3 className="card-title text-base-content">{note.title}</h3>
-            <p className="text-base-content/70 line-clamp-3">{note.content}</p>
-            <div className="card-actions justify-between items-center mt-4">
-                <span className="text-sm text-base-content/60">
-                    {formatDate(new Date(note.createdAt))}
-                </span>
-                <div className="flex items-center gap-1">
-                    <PenSquare className="size-4" />
-                    <button className="btn btn-ghost btn-xs text-error" onClick={(e) => handleDelete(e, note._id)}>
-                        <Trash2Icon className="size-4" />
-                    </button>
-                </div>
-
-
+    return (
+        <Link to={`/note/${note._id}`} className="surface group block p-4 hover:!border-primary/60 transition-colors">
+            <h3 className="font-semibold truncate">{note.title}</h3>
+            <p className="text-sm text-base-content/70 line-clamp-3 mt-1 whitespace-pre-line">{note.content}</p>
+            <div className="flex items-center justify-between mt-4">
+                <span className="text-xs text-base-content/50">{formatDate(new Date(note.createdAt))}</span>
+                <button className="btn btn-ghost btn-xs btn-square text-base-content/40 hover:text-error sm:opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
+                    onClick={(e) => handleDelete(e, note._id)} aria-label={`Delete note "${note.title}"`}>
+                    <Trash2Icon className="size-4" />
+                </button>
             </div>
-        </div>
-    </Link>
+        </Link>
+    );
 };
 
 export default NoteCard;

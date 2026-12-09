@@ -9,6 +9,14 @@ const SETTINGS_KEY = "thinkpad.timerSettings";
 const DEFAULT_SETTINGS = { focus: 25, short: 5, long: 15 };
 const INITIAL = { mode: "focus", status: "idle", taskId: null, taskTitle: "", plannedSeconds: 0, endsAt: 0, remainingMs: 0, startedAt: 0, cycle: 0 };
 
+const DAY_KEY = "thinkpad.timerDay";
+
+// An idle timer left over from a previous day (e.g. sitting on "short break") starts fresh.
+const loadTimer = () => {
+    const stored = load(STATE_KEY, INITIAL);
+    return stored.status === "idle" && localStorage.getItem(DAY_KEY) !== toDay() ? INITIAL : stored;
+};
+
 const load = (key, fallback) => {
     try {
         return { ...fallback, ...JSON.parse(localStorage.getItem(key)) };
@@ -36,13 +44,16 @@ function beep() {
 
 export function TimerProvider({ children }) {
     const [settings, setSettings] = useState(() => load(SETTINGS_KEY, DEFAULT_SETTINGS));
-    const [t, setT] = useState(() => load(STATE_KEY, INITIAL));
+    const [t, setT] = useState(loadTimer);
     const [now, setNow] = useState(() => Date.now());
     const tRef = useRef(t);
     const busy = useRef(false);
     useEffect(() => { tRef.current = t; });
 
-    useEffect(() => localStorage.setItem(STATE_KEY, JSON.stringify(t)), [t]);
+    useEffect(() => {
+        localStorage.setItem(STATE_KEY, JSON.stringify(t));
+        localStorage.setItem(DAY_KEY, toDay());
+    }, [t]);
     useEffect(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)), [settings]);
 
     useEffect(() => {

@@ -60,9 +60,18 @@ const NoteDetailPage = () => {
         }
     };
 
+    if (!isLoading && !note) {
+        return (
+            <div className="text-center py-20 space-y-3">
+                <p className="text-base-content/70">This note couldn't be loaded.</p>
+                <Link to="/notes" className="btn btn-primary btn-sm">Back to notes</Link>
+            </div>
+        );
+    }
+
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-base-200 flex items-center justify-center">
+            <div className="flex items-center justify-center py-24">
                 <LoaderIcon className="animate-spin size-10" />
             </div>
         );
@@ -71,8 +80,8 @@ const NoteDetailPage = () => {
 
 
     return (
-        <div className="min-h-screen bg-base-200">
-            <div className="container mx-auto px-4 py-8">
+        <div>
+            <div>
                 <div className="max-w-2xl mx-auto">
                     <div className="flex items-center justify-between mb-6">
                         <Link to="/notes" className="btn btn-ghost">
@@ -85,7 +94,7 @@ const NoteDetailPage = () => {
                         </button>
                     </div>
                 </div>
-                <div className="card bg-base-100">
+                <div className="surface max-w-2xl mx-auto">
                     <div className="card-body">
                         <div className="form-control mb-4">
                             <label className="label">

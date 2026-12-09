@@ -1,7 +1,7 @@
 import Task from "../models/Task.js";
 import { handle, pick, isDay } from "../utils/http.js";
 
-const FIELDS = ["title", "notes", "date", "priority", "order", "estimate", "status", "goal"];
+const FIELDS = ["title", "notes", "date", "priority", "order", "estimate", "status", "goal", "pomodorosDone"];
 
 // GET /api/tasks?date=YYYY-MM-DD | ?from=&to= | ?goal=<id>
 export const listTasks = handle("listTasks", async (req, res) => {

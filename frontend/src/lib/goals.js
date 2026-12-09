@@ -16,3 +16,12 @@ export const PRIORITIES = {
     D: "Delegate",
     E: "Eliminate",
 };
+
+// Colour per ABCDE priority (works in both themes).
+export const PRIORITY_STYLE = {
+    A: "bg-accent/15 text-accent",
+    B: "bg-secondary/20 text-secondary",
+    C: "bg-info/15 text-info",
+    D: "bg-base-content/10 text-base-content/70",
+    E: "bg-base-content/10 text-base-content/50",
+};
