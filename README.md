@@ -1,16 +1,32 @@
-# ThinkPad - Notes Management Application
+# ThinkPad: an "Eat That Frog" planner
 
-A full-stack MERN (MongoDB, Express, React, Node.js) application for creating, managing, and organizing notes with a modern, responsive interface and built-in rate limiting.
+A full-stack MERN planner built around Brian Tracy's *Eat That Frog!* method, with a Pomodoro timer tied to your daily tasks.
 
-## Features
+## How it maps to the book
 
-- 📝 **Create & Manage Notes** - Create, read, update, and delete notes with ease
-- 🎨 **Modern UI** - Beautiful gradient design with Tailwind CSS and DaisyUI components
-- ⚡ **Fast & Responsive** - Built with React 19 and Vite for optimal performance
-- 🔒 **Rate Limiting** - Upstash Redis-powered rate limiting (100 requests per 60 seconds)
-- 📱 **Mobile Friendly** - Responsive design that works on all devices
-- 🔔 **Toast Notifications** - Real-time feedback with react-hot-toast
-- 🚀 **Production Ready** - Optimized build with single-server deployment
+| Level | Page | What you do |
+|-------|------|-------------|
+| Year | `/year` | Write down goals and *why* they matter ("set the table"). Month tiles show each month's goals. |
+| Month | `/month` | Break year goals into monthly targets; calendar shows each day's frog and progress. |
+| Week | `/week` | Set weekly goals linked to a month goal; see all 7 days at a glance. |
+| Today | `/` | Plan the day in advance with the **ABCDE method**: A must do, B should do, C nice to do, D delegate, E eliminate. Tasks are numbered A-1, A-2... **A-1 is your frog**: it's pinned at the top with a one-click "start a pomodoro". |
+
+Tasks can be linked to a week, month or year goal, and each goal shows progress from its tasks. Unfinished A/B/C tasks can be carried over from yesterday in one click.
+
+## Pomodoro timer
+
+- Focus / short break / long break (every 4th), durations configurable.
+- Link a session to a task (or start it straight from a task row or the frog banner).
+- Completed sessions are saved and increment the task's 🍅 count vs. its estimate.
+- The timer survives page refreshes and navigation, shows the countdown in the tab title, plays a sound and sends a browser notification when done.
+
+## API
+
+`/api/goals`, `/api/tasks` (plus `POST /api/tasks/carry-over`), `/api/pomodoros`, and the original `/api/notes`.
+
+## Rate limiting
+
+Upstash Redis sliding window, 100 requests per 60 s **per client IP**. If Upstash is unreachable the app keeps working (fails open).
 
 ## Tech Stack
 

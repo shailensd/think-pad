@@ -4,11 +4,14 @@ import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router'
 import { Toaster } from 'react-hot-toast';
+import { TimerProvider } from './context/TimerContext';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <TimerProvider>
+        <App />
+      </TimerProvider>
       <Toaster />
     </BrowserRouter>
   </StrictMode>,
