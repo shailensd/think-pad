@@ -26,7 +26,7 @@ if (process.env.NODE_ENV !== "production") {
     );
 }
 app.use(express.json({ limit: "100kb" })); // this middleware will parse JSON bodies: req.body
-app.use(rateLimiter);
+app.use("/api", rateLimiter); // only API calls are limited, not the static frontend
 
 // our simple custom middleware
 // app.use((req, res, next) => {
