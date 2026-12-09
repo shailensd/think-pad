@@ -1,21 +1,27 @@
-import { PlusIcon } from "lucide-react";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 
-const NavBar = () => {
-    return <header className="bg-base-300 border-b border-base-content/10">
-        <div className="mx-auto max-w-6xl p-4">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-primary font-mono tracking-tight" >ThinkPad</h1>
-                <div className="flex items-center gap-4">
-                    <Link to={"/create"} className="btn btn-primary">
-                        <PlusIcon className="size-5" />
-                        <span> New Note</span>
-                    </Link>
-                </div>
-            </div>
+const links = [
+    { to: "/", label: "Today", end: true },
+    { to: "/week", label: "Week" },
+    { to: "/month", label: "Month" },
+    { to: "/year", label: "Year" },
+    { to: "/notes", label: "Notes" },
+];
 
+const NavBar = () => (
+    <header className="bg-base-300 border-b border-base-content/10 sticky top-0 z-20">
+        <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold text-primary font-mono tracking-tight">🐸 ThinkPad</h1>
+            <nav className="tabs tabs-boxed bg-base-200">
+                {links.map((l) => (
+                    <NavLink key={l.to} to={l.to} end={l.end}
+                        className={({ isActive }) => `tab ${isActive ? "tab-active" : ""}`}>
+                        {l.label}
+                    </NavLink>
+                ))}
+            </nav>
         </div>
     </header>
-};
+);
 
-export default NavBar;  
+export default NavBar;

@@ -4,12 +4,16 @@ import dotenv from "dotenv";
 import path from "path";
 
 import notesRoutes from "./routes/notesRoutes.js";
+import goalsRoutes from "./routes/goalsRoutes.js";
+import tasksRoutes from "./routes/tasksRoutes.js";
+import pomodoroRoutes from "./routes/pomodoroRoutes.js";
 import { connectDB } from "./config/db.js";
 import rateLimiter from "./middleware/rateLimiter.js";
 
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1); // behind a host proxy, so req.ip is the real client
 const PORT = process.env.PORT || 5001;
 const __dirname = path.resolve();
 
@@ -21,7 +25,7 @@ if (process.env.NODE_ENV !== "production") {
         })
     );
 }
-app.use(express.json()); // this middleware will parse JSON bodies: req.body
+app.use(express.json({ limit: "100kb" })); // this middleware will parse JSON bodies: req.body
 app.use(rateLimiter);
 
 // our simple custom middleware
@@ -31,6 +35,9 @@ app.use(rateLimiter);
 // });
 
 app.use("/api/notes", notesRoutes);
+app.use("/api/goals", goalsRoutes);
+app.use("/api/tasks", tasksRoutes);
+app.use("/api/pomodoros", pomodoroRoutes);
 
 if (process.env.NODE_ENV === "production") {
     app.use(express.static(path.join(__dirname, "../frontend/dist")));

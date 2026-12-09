@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 
-import NavBar from "../components/NavBar";
 import RateLimitedUI from "../components/RateLimitedUI";
 import NoteCard from "../components/NoteCard";
 import api from "../lib/axios";
@@ -17,7 +15,6 @@ const HomePage = () => {
         const fetchNotes = async () => {
             try {
                 const res = await api.get("/notes");
-                console.log(res.data);
                 setNotes(res.data);
                 setIsRateLimited(false);
             } catch (error) {
@@ -36,14 +33,12 @@ const HomePage = () => {
     }, []);
 
     return <div className="min-h-screen">
-        <NavBar />
-
         {isRateLimited && <RateLimitedUI />}
 
         <div className="mx-auto max-w-7xl p-4 mt-6">
             {isLoading && <div className="text-center text-primary py-10">Loading notes...</div>}
 
-            {notes.length === 0 && !isRateLimited && <NotesNotFound />}
+            {!isLoading && notes.length === 0 && !isRateLimited && <NotesNotFound />}
 
 
 

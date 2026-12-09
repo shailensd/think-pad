@@ -24,7 +24,7 @@ const CreatePage = () => {
                 content
             });
             toast.success("Note created successfully");
-            navigate("/");
+            navigate("/notes");
 
         } catch (error) {
             console.log("Error creating note:", error);
@@ -45,7 +45,7 @@ const CreatePage = () => {
         <div className="min-h-screen bg-base-200">
             <div className="container mx-auto px-4 py-8">
                 <div className="max-w-2xl mx-auto">
-                    <Link to={"/"} className="btn btn-ghost mb-6">Back to Notes
+                    <Link to={"/notes"} className="btn btn-ghost mb-6">Back to Notes
                         <ArrowLeft className="size-5" />
                     </Link>
                     <div className="card bg-base-100">
