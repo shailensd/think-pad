@@ -20,6 +20,13 @@ Tasks can be linked to a week, month or year goal, and each goal shows progress 
 - Completed sessions are saved and increment the task's 🍅 count vs. its estimate.
 - The timer survives page refreshes and navigation, shows the countdown in the tab title, plays a sound and sends a browser notification when done.
 
+## Using it
+
+- **Add fast:** press `N` anywhere on Today, type, pick A–E, press Enter.
+- **Rank by dragging:** drag a task's handle within a priority to reorder it, or onto another priority to re-rank it. Keyboard dragging works too.
+- **Edit anything:** click a task to change its title, notes, day, priority, estimate or goal. Deletes can be undone from the toast.
+- Light and dark themes (follows your system, toggle in the top bar), mobile bottom navigation, and per-day quick-add on the Week page.
+
 ## API
 
 `/api/goals`, `/api/tasks` (plus `POST /api/tasks/carry-over`), `/api/pomodoros`, and the original `/api/notes`.

@@ -3,7 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/thinkpad.png" />
+  <link rel="icon" type="image/png" href="/thinkpad.png" />
+  <meta name="description" content="Plan your year, month, week and day. Eat your frog first, then focus with Pomodoros." />
+  <meta name="theme-color" content="#0b110e" />
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem("thinkpad.theme");
+      if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "frog-light" : "frog-dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ThinkPad</title>
 </head>
