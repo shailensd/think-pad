@@ -4,12 +4,14 @@ import api from "../lib/axios";
 import toast from "react-hot-toast";
 import { LoaderIcon } from "lucide-react";
 import { Link } from "react-router";
-import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, Trash2Icon, ListPlusIcon } from "lucide-react";
+import SendToPlanner from "../components/SendToPlanner";
 
 const NoteDetailPage = () => {
     const [note, setNote] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [picking, setPicking] = useState(false);
 
     const navigate = useNavigate();
     const { id } = useParams();
@@ -81,6 +83,7 @@ const NoteDetailPage = () => {
 
     return (
         <div>
+            {picking && <SendToPlanner content={note.content} onClose={() => setPicking(false)} />}
             <div>
                 <div className="max-w-2xl mx-auto">
                     <div className="flex items-center justify-between mb-6">
@@ -88,10 +91,16 @@ const NoteDetailPage = () => {
                             <ArrowLeftIcon className="h-5 w-5" />
                             Back to Notes
                         </Link>
+                        <div className="flex gap-2">
+                        <button onClick={() => setPicking(true)} className="btn btn-outline btn-primary">
+                            <ListPlusIcon className="h-5 w-5" />
+                            Send to planner
+                        </button>
                         <button onClick={handleDelete} className="btn btn-error btn-outline">
                             <Trash2Icon className="h-5 w-5" />
                             Delete Note
                         </button>
+                        </div>
                     </div>
                 </div>
                 <div className="surface max-w-2xl mx-auto">
