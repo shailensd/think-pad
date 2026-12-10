@@ -35,6 +35,15 @@ Tasks can be linked to a week, month or year goal, and each goal shows progress 
 
 Anyone can sign up (email and password). Every goal, task, note and pomodoro belongs to one user and is only ever visible to them. The session is a signed JWT in an HttpOnly cookie. Data that existed before accounts were added is claimed by the first account created.
 
+**Forgotten password:** there is no self-service reset. An admin runs this from `backend/` with `MONGO_URI` pointing at the database to change:
+
+```bash
+npm run reset-password -- someone@example.com            # generates a password and prints it
+npm run reset-password -- someone@example.com --prompt   # type one yourself (hidden input)
+```
+
+The password is never a command-line argument (no shell history), and a reset signs the user out everywhere.
+
 ## Rate limiting
 
 Upstash Redis sliding window: 120 requests per 60 s **per signed-in user**; login and register are limited to 10 per minute per IP and 8 per minute per email. If Upstash is unreachable the app keeps working (fails open).
