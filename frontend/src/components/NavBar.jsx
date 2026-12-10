@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
-import { Moon, Sun } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
+import { useAuth } from "../context/authState";
 import useTheme from "../hooks/useTheme";
 import { NAV } from "../lib/nav";
 
@@ -11,6 +12,16 @@ const ThemeToggle = () => {
         <button onClick={toggle} className="btn btn-ghost btn-sm btn-square" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </button>
+    );
+};
+
+const UserMenu = () => {
+    const { user, logout } = useAuth();
+    return (
+        <div className="flex items-center gap-1">
+            <span className="hidden md:inline text-sm text-base-content/60 max-w-32 truncate" title={user.email}>{user.name}</span>
+            <button onClick={logout} className="btn btn-ghost btn-sm btn-square" aria-label="Log out" title="Log out"><LogOut className="size-4" /></button>
+        </div>
     );
 };
 
@@ -28,7 +39,10 @@ export const TopBar = () => (
                     </NavLink>
                 ))}
             </nav>
-            <ThemeToggle />
+            <div className="flex items-center gap-1">
+                <ThemeToggle />
+                <UserMenu />
+            </div>
         </div>
     </header>
 );

@@ -2,13 +2,16 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import cookieParser from "cookie-parser";
 
 import notesRoutes from "./routes/notesRoutes.js";
 import goalsRoutes from "./routes/goalsRoutes.js";
 import tasksRoutes from "./routes/tasksRoutes.js";
 import pomodoroRoutes from "./routes/pomodoroRoutes.js";
 import { connectDB } from "./config/db.js";
-import rateLimiter from "./middleware/rateLimiter.js";
+import authRoutes from "./routes/authRoutes.js";
+import { requireAuth } from "./middleware/auth.js";
+import { userRateLimiter, authRateLimiter } from "./middleware/rateLimiter.js";
 
 dotenv.config();
 
@@ -22,11 +25,16 @@ if (process.env.NODE_ENV !== "production") {
     app.use(
         cors({
             origin: "http://localhost:5173",
+            credentials: true,
         })
     );
 }
 app.use(express.json({ limit: "100kb" })); // this middleware will parse JSON bodies: req.body
-app.use("/api", rateLimiter); // only API calls are limited, not the static frontend
+app.use(cookieParser());
+
+// only API calls are limited, not the static frontend
+app.use("/api/auth", authRateLimiter, authRoutes);
+app.use("/api", requireAuth, userRateLimiter); // everything below needs a login and is limited per user
 
 // our simple custom middleware
 // app.use((req, res, next) => {

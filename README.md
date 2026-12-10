@@ -29,11 +29,15 @@ Tasks can be linked to a week, month or year goal, and each goal shows progress 
 
 ## API
 
-`/api/goals`, `/api/tasks` (plus `POST /api/tasks/carry-over`), `/api/pomodoros`, and the original `/api/notes`.
+`/api/auth` (register, login, logout, me), then, for signed-in users only: `/api/goals`, `/api/tasks` (plus `POST /api/tasks/carry-over`), `/api/pomodoros` and `/api/notes`.
+
+## Accounts
+
+Anyone can sign up (email and password). Every goal, task, note and pomodoro belongs to one user and is only ever visible to them. The session is a signed JWT in an HttpOnly cookie. Data that existed before accounts were added is claimed by the first account created.
 
 ## Rate limiting
 
-Upstash Redis sliding window, 100 requests per 60 s **per client IP**. If Upstash is unreachable the app keeps working (fails open).
+Upstash Redis sliding window: 120 requests per 60 s **per signed-in user**; login and register are limited to 10 per minute per IP and 8 per minute per email. If Upstash is unreachable the app keeps working (fails open).
 
 ## Tech Stack
 
@@ -116,6 +120,9 @@ MONGO_URI=your_mongodb_connection_string
 # Upstash Redis
 UPSTASH_REDIS_REST_URL=your_upstash_redis_url
 UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
+
+# Auth: a long random string (required in production)
+JWT_SECRET=generate_with_openssl_rand_hex_32
 ```
 
 ## Installation
@@ -193,9 +200,8 @@ The server will serve the frontend and API from the same port (default: 5001)
 ## Rate Limiting
 
 The application implements rate limiting using Upstash Redis:
-- **Limit**: 100 requests per 60 seconds
+- **Limit**: 120 requests per 60 seconds per signed-in user; 10 per minute per IP (8 per email) on login and register
 - **Algorithm**: Sliding window
-- **Scope**: Applied globally to all API requests
 
 When rate limit is exceeded, users will see a friendly rate-limited UI.
 
