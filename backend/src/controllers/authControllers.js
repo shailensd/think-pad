@@ -7,6 +7,7 @@ import Task from "../models/Task.js";
 import Pomodoro from "../models/Pomodoro.js";
 import { handle } from "../utils/http.js";
 import { setSession, clearSession, isStale } from "../middleware/auth.js";
+import { loginBlocked, recordLoginFailure, clearLoginFailures } from "../middleware/rateLimiter.js";
 import { mailEnabled, sendMail, appUrl } from "../utils/mailer.js";
 
 const sha = (t) => crypto.createHash("sha256").update(t).digest("hex");
@@ -68,9 +69,15 @@ export const register = handle("register", async (req, res) => {
 export const login = handle("login", async (req, res) => {
     const email = String(req.body.email ?? "").trim().toLowerCase();
     const password = String(req.body.password ?? "");
+    // too many wrong passwords for this email: refuse without even checking this one
+    if (await loginBlocked(email)) return res.status(429).json({ message: "Too many failed attempts. Try again in 15 minutes." });
     const user = await User.findOne({ email });
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !ok) return res.status(401).json({ message: "Wrong email or password" });
+    if (!user || !ok) {
+        await recordLoginFailure(email);
+        return res.status(401).json({ message: "Wrong email or password" });
+    }
+    await clearLoginFailures(email);
     setSession(res, user._id);
     res.json(publicUser(user));
 });
