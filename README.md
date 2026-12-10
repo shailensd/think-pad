@@ -1,122 +1,128 @@
 # ThinkPad: an "Eat That Frog" planner
 
-A full-stack MERN planner built around Brian Tracy's *Eat That Frog!* method, with a Pomodoro timer tied to your daily tasks.
+A full-stack MERN planner built around Brian Tracy's *Eat That Frog!* method, with a Pomodoro timer tied to your daily tasks. Every person signs up for their own private planner and notes.
 
 ## How it maps to the book
 
 | Level | Page | What you do |
 |-------|------|-------------|
 | Year | `/year` | Write down goals and *why* they matter ("set the table"). Month tiles show each month's goals. |
-| Month | `/month` | Break year goals into monthly targets; calendar shows each day's frog and progress. |
+| Month | `/month` | Break year goals into monthly targets; the calendar shows each day's frog and progress. |
 | Week | `/week` | Set weekly goals linked to a month goal; see all 7 days at a glance. |
 | Today | `/` | Plan the day in advance with the **ABCDE method**: A must do, B should do, C nice to do, D delegate, E eliminate. Tasks are numbered A-1, A-2... **A-1 is your frog**: it's pinned at the top with a one-click "start a pomodoro". |
+| Notes | `/notes` | Free-form thoughts. Pick lines from a note to send to the planner as tasks. |
 
 Tasks can be linked to a week, month or year goal, and each goal shows progress from its tasks. Unfinished A/B/C tasks can be carried over from yesterday in one click.
 
 ## Pomodoro timer
 
 - Focus / short break / long break (every 4th), durations configurable.
-- Link a session to a task (or start it straight from a task row or the frog banner).
-- Completed sessions are saved and increment the task's 🍅 count vs. its estimate.
-- The timer survives page refreshes and navigation, shows the countdown in the tab title, plays a sound and sends a browser notification when done.
+- Link a session to a task, or start it straight from a task row or the frog banner.
+- Completed sessions are saved and add to the task's 🍅 count versus its estimate.
+- The timer survives page refreshes and navigation, shows the countdown in the tab title, and plays a sound and sends a browser notification when done.
 
 ## Using it
 
-- **Add fast:** press `N` anywhere on Today, type, pick A–E, press Enter.
+- **Add fast:** press `N` on Today, type, pick A to E, press Enter.
 - **Rank by dragging:** drag a task's handle within a priority to reorder it, or onto another priority to re-rank it. Keyboard dragging works too.
 - **Edit anything:** click a task to change its title, notes, day, priority, estimate or goal. Deletes can be undone from the toast.
-- Light and dark themes (follows your system, toggle in the top bar), mobile bottom navigation, and per-day quick-add on the Week page.
+- **Notes to tasks:** open a note and choose *Send to planner*. Its lines are listed with bullets and `- [ ]` stripped; tick the ones that are tasks, edit them if needed, pick a priority and day, and each becomes its own task. The note is never changed.
+- Light and dark themes (follows your system, toggle in the top bar), mobile bottom navigation, and a per-day quick-add on the Week page.
 
-## API
+## Accounts and privacy
 
-`/api/auth` (register, login, logout, me), then, for signed-in users only: `/api/goals`, `/api/tasks` (plus `POST /api/tasks/carry-over`), `/api/pomodoros` and `/api/notes`.
+- Anyone can sign up with a name, email and password. Passwords are hashed with bcrypt.
+- Every goal, task, note and timer session belongs to one user and is only ever visible to them. Links between records (a task's goal, a goal's parent, a session's task) must belong to the same user.
+- The session is a signed JWT in an HttpOnly, SameSite=Lax cookie (Secure in production), valid for 30 days. Logging out clears it and the saved timer.
+- Data that existed before accounts were added is claimed by the first account created.
+- **Email verification (optional).** If `SMTP_HOST` is set, new accounts must confirm their email through a single-use link (valid 24 h, stored only as a hash) before they can use the planner. Without `SMTP_HOST`, accounts are verified automatically so nobody gets locked out. For local testing, `MAIL_LOG=1` prints emails to the server console.
+- **Forgotten password.** There is no self-service reset. An admin runs this from `backend/` with `MONGO_URI` pointing at the database to change:
 
-## Accounts
+  ```bash
+  npm run reset-password -- someone@example.com            # generates a password and prints it
+  npm run reset-password -- someone@example.com --prompt   # type one yourself (hidden input)
+  ```
 
-Anyone can sign up (email and password). Every goal, task, note and pomodoro belongs to one user and is only ever visible to them. The session is a signed JWT in an HttpOnly cookie. Data that existed before accounts were added is claimed by the first account created.
-
-**Forgotten password:** there is no self-service reset. An admin runs this from `backend/` with `MONGO_URI` pointing at the database to change:
-
-```bash
-npm run reset-password -- someone@example.com            # generates a password and prints it
-npm run reset-password -- someone@example.com --prompt   # type one yourself (hidden input)
-```
-
-The password is never a command-line argument (no shell history), and a reset signs the user out everywhere.
+  The password is never a command-line argument (no shell history), and a reset signs that user out everywhere.
 
 ## Rate limiting
 
-Upstash Redis sliding window: 120 requests per 60 s **per signed-in user**; login and register are limited to 10 requests per minute per IP, and a given email is locked for 15 minutes after 5 wrong passwords (successful logins don't count and clear the counter). If Upstash is unreachable the app keeps working (fails open).
+Upstash Redis, sliding window:
 
-## Tech Stack
+| What | Limit |
+|------|-------|
+| Signed-in API requests | 120 per minute per user |
+| Login, register, verify, resend | 10 requests per minute per IP |
+| Wrong passwords | 5 per 15 minutes per email (successful logins don't count and clear the counter) |
 
-### Backend
-- **Node.js** & **Express.js** - Server and API
-- **MongoDB** with **Mongoose** - Database and ODM
-- **Upstash Redis** - Distributed rate limiting
-- **CORS** - Cross-origin resource sharing
-- **dotenv** - Environment variable management
+The IP comes from `CF-Connecting-IP` (Render sits behind Cloudflare), falling back to `req.ip`. If Upstash is unreachable the app keeps working (it fails open) and logs the error.
 
-### Frontend
-- **React 19** - UI library
-- **React Router** - Client-side routing
-- **Vite** - Build tool and dev server
-- **Tailwind CSS** - Utility-first CSS framework
-- **DaisyUI** - Tailwind CSS component library
-- **Axios** - HTTP client
-- **Lucide React** - Icon library
-- **React Hot Toast** - Notification system
+## API
 
-## Project Structure
+All routes are under `/api`. Everything except `/api/auth/*` needs a login.
+
+| Route | Purpose |
+|-------|---------|
+| `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /auth/me` | Accounts and session |
+| `POST /auth/verify`, `/auth/resend` | Email verification (when mail is configured) |
+| `GET/POST /goals`, `PUT/DELETE /goals/:id` | Year, month and week goals; the list includes task progress |
+| `GET/POST /tasks`, `PUT/DELETE /tasks/:id` | Tasks; list by `?date=`, `?from=&to=` or `?goal=` |
+| `POST /tasks/carry-over` | Move yesterday's unfinished A/B/C tasks to another day |
+| `GET/POST /pomodoros` | Log and list timer sessions (`?from=&to=`) |
+| `GET/POST /notes`, `GET/PUT/DELETE /notes/:id` | Notes |
+
+## Tech stack
+
+**Backend:** Node.js (ESM), Express 4, MongoDB with Mongoose 8, Upstash Redis (`@upstash/ratelimit`), bcryptjs, jsonwebtoken, cookie-parser, nodemailer.
+
+**Frontend:** React 19, Vite 7, React Router 7, Tailwind CSS 3 with DaisyUI 4 (custom `frog-dark` and `frog-light` themes), dnd-kit (drag to rank), Axios, Lucide icons, React Hot Toast.
+
+## Project structure
 
 ```
 ThinkPad/
+├── .github/workflows/ci.yml      # lint + build, backend syntax check
 ├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── db.js              # MongoDB connection
-│   │   │   └── upstash.js         # Upstash rate limiter config
-│   │   ├── controllers/
-│   │   │   └── notesControllers.js # Note CRUD operations
-│   │   ├── middleware/
-│   │   │   └── rateLimiter.js     # Rate limiting middleware
-│   │   ├── models/
-│   │   │   └── Note.js            # Note schema
-│   │   ├── routes/
-│   │   │   └── notesRoutes.js     # API routes
-│   │   └── server.js              # Express server
-│   └── package.json
+│   ├── scripts/reset-password.js # admin password reset
+│   └── src/
+│       ├── config/               # db.js, upstash.js (limiters)
+│       ├── controllers/          # auth, goals, tasks, pomodoro, notes
+│       ├── middleware/           # auth.js (session), rateLimiter.js
+│       ├── models/               # User, Goal, Task, Pomodoro, Note
+│       ├── routes/
+│       ├── utils/                # http.js helpers, mailer.js
+│       └── server.js
 ├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── NavBar.jsx
-│   │   │   ├── NoteCard.jsx
-│   │   │   ├── NotesNotFound.jsx
-│   │   │   └── RateLimitedUI.jsx
-│   │   ├── lib/
-│   │   │   ├── axios.js           # Axios instance
-│   │   │   └── utils.js
-│   │   ├── pages/
-│   │   │   ├── CreatePage.jsx
-│   │   │   ├── HomePage.jsx
-│   │   │   └── NoteDetailPage.jsx
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   └── package.json
-└── package.json
+│   └── src/
+│       ├── components/           # TaskRow, QuickAdd, TimerPanel, GoalSection, SendToPlanner, ...
+│       ├── context/              # AuthContext, TimerContext
+│       ├── hooks/                # useGoals, useTheme
+│       ├── lib/                  # axios, dates, goals, nav, noteLines
+│       ├── pages/                # Today, Plan (week/month/year), Notes, Auth, Verify, ...
+│       ├── App.jsx
+│       └── main.jsx
+└── package.json                  # build/start for deployment
 ```
+
+## Data model
+
+- **User:** name, email (unique), passwordHash, verified, password-reset and verification fields.
+- **Goal:** `period` (year, month or week), `periodKey` (`2026`, `2026-12`, `2026-W50`), title, why, optional parent goal, status.
+- **Task:** title, notes, `date` (local `YYYY-MM-DD`), `priority` A to E, `order` (A-1 is the frog), `estimate` and `pomodorosDone`, status, optional goal.
+- **Pomodoro:** optional task, kind (focus, short, long), planned and actual seconds, completed, date, startedAt.
+- **Note:** title, content.
+
+Every collection except User also carries a required `user` reference.
 
 ## Prerequisites
 
-- **Node.js** (v14 or higher)
-- **MongoDB** (local or Atlas)
-- **Upstash Redis** account
-- **npm** or **yarn**
+- **Node.js** 20 or newer
+- A **MongoDB** database (local or Atlas)
+- An **Upstash Redis** database (for rate limiting)
 
-## Environment Variables
+## Environment variables
 
-Create a `.env` file in the `backend/` directory:
+Create `backend/.env`:
 
 ```env
 # Server
@@ -126,9 +132,13 @@ NODE_ENV=development
 # MongoDB
 MONGO_URI=your_mongodb_connection_string
 
-# Upstash Redis
+# Upstash Redis (use the REST URL and REST token, not the redis:// string)
 UPSTASH_REDIS_REST_URL=your_upstash_redis_url
 UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
+
+# Auth: a long random string. Required in production (the server won't start without it).
+# Generate one with: openssl rand -hex 32
+JWT_SECRET=your_long_random_secret
 
 # Email (optional: without SMTP_HOST, verification is off)
 SMTP_HOST=smtp.example.com
@@ -137,149 +147,60 @@ SMTP_USER=your_smtp_user
 SMTP_PASS=your_smtp_password
 MAIL_FROM=ThinkPad <no-reply@yourdomain.com>
 APP_URL=https://your-app.onrender.com
-
-# Auth: a long random string (required in production)
-JWT_SECRET=generate_with_openssl_rand_hex_32
 ```
 
-## Installation
+In development `JWT_SECRET` may be omitted, but logins then reset every time the server restarts. Note that some hosts (Render's free tier included) block outbound SMTP ports, so check that your provider works there before relying on email.
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd ThinkPad
-   ```
+## Local development
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   - Create a `.env` file in the `backend/` directory
-   - Add your MongoDB and Upstash credentials
-
-4. **Install backend dependencies**
-   ```bash
-   cd backend
-   npm install
-   ```
-
-5. **Install frontend dependencies**
-   ```bash
-   cd ../frontend
-   npm install
-   ```
-
-## Development
-
-### Run Backend Server
 ```bash
-cd backend
-npm run dev
+git clone https://github.com/shailensd/think-pad.git
+cd think-pad
+npm install --prefix backend
+npm install --prefix frontend
 ```
-Server will start on `http://localhost:5001`
 
-### Run Frontend Dev Server
+Run the two servers in separate terminals:
+
 ```bash
-cd frontend
-npm run dev
+cd backend && npm run dev     # API on http://localhost:5001
+cd frontend && npm run dev    # app on http://localhost:5173
 ```
-Frontend will start on `http://localhost:5173`
 
-## Production Deployment
+Restart the Vite dev server after changing `tailwind.config.js`; theme changes aren't picked up live.
 
-### Build for Production
+## Production
+
+One Express server serves both the API and the built frontend:
+
 ```bash
-npm run build
-```
-This will:
-1. Install all dependencies
-2. Build the frontend for production
-3. Output static files to `frontend/dist`
-
-### Start Production Server
-```bash
-npm start
-```
-The server will serve the frontend and API from the same port (default: 5001)
-
-## API Endpoints
-
-| Method | Endpoint      | Description           |
-|--------|---------------|-----------------------|
-| GET    | `/api/notes`  | Get all notes         |
-| GET    | `/api/notes/:id` | Get note by ID     |
-| POST   | `/api/notes`  | Create a new note     |
-| PUT    | `/api/notes/:id` | Update note by ID  |
-| DELETE | `/api/notes/:id` | Delete note by ID  |
-
-## Rate Limiting
-
-The application implements rate limiting using Upstash Redis:
-- **Limit**: 120 requests per 60 seconds per signed-in user; 10 per minute per IP on login and register, plus 5 failed logins per 15 minutes per email
-- **Algorithm**: Sliding window
-
-When rate limit is exceeded, users will see a friendly rate-limited UI.
-
-## Database Schema
-
-### Note Model
-```javascript
-{
-  title: String (required),
-  content: String (required),
-  createdAt: Date (auto-generated),
-  updatedAt: Date (auto-generated)
-}
+npm run build   # installs both packages and builds frontend/dist
+npm start       # serves the app and API on PORT (default 5001)
 ```
 
-## Features in Detail
-
-### Note Management
-- View all notes on the homepage with card-based layout
-- Create new notes with title and content
-- View individual note details
-- Edit existing notes
-- Delete notes with confirmation
-
-### User Interface
-- Dark gradient background with vibrant accents
-- Responsive navigation bar
-- Toast notifications for user actions
-- Loading states and error handling
-- Empty state when no notes exist
+On Render, use those two commands as the build and start commands and set the environment variables above (at least `MONGO_URI`, `JWT_SECRET` and the two Upstash values). The first request after the free tier sleeps can take around 15 seconds.
 
 ## Scripts
 
-### Root Level
-- `npm run build` - Build for production
-- `npm start` - Start production server
+| Where | Command | What it does |
+|-------|---------|--------------|
+| root | `npm run build` / `npm start` | Production build and start |
+| backend | `npm run dev` | Server with nodemon |
+| backend | `npm start` | Server |
+| backend | `npm run reset-password -- <email> [--prompt]` | Admin password reset |
+| frontend | `npm run dev` / `build` / `preview` | Vite dev server, build, preview of the build |
+| frontend | `npm run lint` | ESLint |
 
-### Backend
-- `npm start` - Start server
-- `npm run dev` - Start server with nodemon (auto-reload)
+## CI and branch protection
 
-### Frontend
-- `npm run dev` - Start Vite dev server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
+`.github/workflows/ci.yml` runs *Frontend lint and build* and *Backend install and syntax check* on every pull request. Both are required to merge into `main`, and `main` can't be force-pushed or deleted.
 
-## Contributing
+## Known limits
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+- No self-service password reset (see above) and no email change flow.
+- Logins can't be revoked individually; a password reset invalidates every earlier login for that user.
+- No automated test suite yet; changes are checked by CI lint, build and syntax checks plus manual testing.
 
 ## License
 
 ISC
-
-## Support
-
-For support, please open an issue in the repository.
-
-
