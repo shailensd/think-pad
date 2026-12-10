@@ -121,6 +121,14 @@ MONGO_URI=your_mongodb_connection_string
 UPSTASH_REDIS_REST_URL=your_upstash_redis_url
 UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
 
+# Email (optional: without SMTP_HOST, verification is off)
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
+MAIL_FROM=ThinkPad <no-reply@yourdomain.com>
+APP_URL=https://your-app.onrender.com
+
 # Auth: a long random string (required in production)
 JWT_SECRET=generate_with_openssl_rand_hex_32
 ```

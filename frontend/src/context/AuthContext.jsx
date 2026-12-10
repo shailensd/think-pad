@@ -18,6 +18,9 @@ export const AuthProvider = ({ children }) => {
         return () => window.removeEventListener("auth-expired", expired);
     }, []);
 
+    // re-read the account, e.g. after the email link was opened in another tab
+    const refresh = useCallback(() => api.get("/auth/me").then((r) => setUser(r.data)).catch(() => {}), []);
+
     const login = useCallback(async (email, password) => {
         const r = await api.post("/auth/login", { email, password });
         setUser(r.data);
@@ -32,6 +35,6 @@ export const AuthProvider = ({ children }) => {
         window.location.assign("/login"); // full reload drops every bit of in-memory data
     }, []);
 
-    const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+    const value = useMemo(() => ({ user, loading, login, register, logout, refresh }), [user, loading, login, register, logout, refresh]);
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -10,7 +10,7 @@ import tasksRoutes from "./routes/tasksRoutes.js";
 import pomodoroRoutes from "./routes/pomodoroRoutes.js";
 import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
-import { requireAuth } from "./middleware/auth.js";
+import { requireAuth, requireVerified } from "./middleware/auth.js";
 import { userRateLimiter, authRateLimiter } from "./middleware/rateLimiter.js";
 
 dotenv.config();
@@ -34,7 +34,7 @@ app.use(cookieParser());
 
 // only API calls are limited, not the static frontend
 app.use("/api/auth", authRateLimiter, authRoutes);
-app.use("/api", requireAuth, userRateLimiter); // everything below needs a login and is limited per user
+app.use("/api", requireAuth, requireVerified, userRateLimiter); // everything below needs a login and is limited per user
 
 // our simple custom middleware
 // app.use((req, res, next) => {

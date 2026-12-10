@@ -23,7 +23,7 @@ export const userRateLimiter = async (req, res, next) => {
 
 // Per IP, and for logins also per email. Only the two credential endpoints count.
 export const authRateLimiter = async (req, res, next) => {
-    if (req.method !== "POST" || !/^\/(login|register)$/.test(req.path)) return next();
+    if (req.method !== "POST" || !/^\/(login|register|verify|resend)$/.test(req.path)) return next();
     if (!(await check(authIpLimit, clientIp(req)))) return tooMany(res);
     const email = String(req.body?.email ?? "").trim().toLowerCase();
     if (email && !(await check(authEmailLimit, email))) return tooMany(res);

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
 const isProd = process.env.NODE_ENV === "production";
 let secret = process.env.JWT_SECRET;
@@ -32,5 +33,18 @@ export function requireAuth(req, res, next) {
         next();
     } catch {
         res.status(401).json({ message: "Please log in" });
+    }
+}
+
+// For data routes: the person must have confirmed their email. (Accounts are auto-verified when mail is off.)
+export async function requireVerified(req, res, next) {
+    try {
+        const user = await User.findById(req.userId).select("verified");
+        if (!user) return res.status(401).json({ message: "Please log in" });
+        if (!user.verified) return res.status(403).json({ message: "Please confirm your email first", code: "email_unverified" });
+        next();
+    } catch (e) {
+        console.error("requireVerified failed:", e.message);
+        res.status(500).json({ message: "Internal Server Error" });
     }
 }
