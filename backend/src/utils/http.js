@@ -26,3 +26,10 @@ export const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(
 // Pick only allowed keys so clients can't write _id, __v, timestamps, etc.
 export const pick = (obj = {}, keys) =>
     Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+
+// A referenced id (goal, task, parent) must be empty or belong to the same user.
+export async function ownsRef(Model, id, userId) {
+    if (id === undefined || id === null || id === "") return true;
+    if (!mongoose.isValidObjectId(id)) return false;
+    return Boolean(await Model.exists({ _id: id, user: userId }));
+}

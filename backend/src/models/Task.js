@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const taskSchema = new mongoose.Schema(
     {
+        user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
         title: { type: String, required: true, trim: true, maxlength: 300 },
         notes: { type: String, default: "", trim: true, maxlength: 2000 },
         date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/, index: true }, // local day, YYYY-MM-DD

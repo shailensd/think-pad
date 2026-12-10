@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const pomodoroSchema = new mongoose.Schema(
     {
+        user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
         task: { type: mongoose.Schema.Types.ObjectId, ref: "Task", default: null, index: true },
         kind: { type: String, enum: ["focus", "short", "long"], default: "focus" },
         plannedSeconds: { type: Number, required: true, min: 1 },
