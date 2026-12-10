@@ -46,7 +46,7 @@ The password is never a command-line argument (no shell history), and a reset si
 
 ## Rate limiting
 
-Upstash Redis sliding window: 120 requests per 60 s **per signed-in user**; login and register are limited to 10 per minute per IP and 8 per minute per email. If Upstash is unreachable the app keeps working (fails open).
+Upstash Redis sliding window: 120 requests per 60 s **per signed-in user**; login and register are limited to 10 requests per minute per IP, and a given email is locked for 15 minutes after 5 wrong passwords (successful logins don't count and clear the counter). If Upstash is unreachable the app keeps working (fails open).
 
 ## Tech Stack
 
@@ -217,7 +217,7 @@ The server will serve the frontend and API from the same port (default: 5001)
 ## Rate Limiting
 
 The application implements rate limiting using Upstash Redis:
-- **Limit**: 120 requests per 60 seconds per signed-in user; 10 per minute per IP (8 per email) on login and register
+- **Limit**: 120 requests per 60 seconds per signed-in user; 10 per minute per IP on login and register, plus 5 failed logins per 15 minutes per email
 - **Algorithm**: Sliding window
 
 When rate limit is exceeded, users will see a friendly rate-limited UI.
