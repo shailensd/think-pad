@@ -6,7 +6,7 @@ import Goal from "../models/Goal.js";
 import Task from "../models/Task.js";
 import Pomodoro from "../models/Pomodoro.js";
 import { handle } from "../utils/http.js";
-import { setSession, clearSession } from "../middleware/auth.js";
+import { setSession, clearSession, isStale } from "../middleware/auth.js";
 import { mailEnabled, sendMail, appUrl } from "../utils/mailer.js";
 
 const sha = (t) => crypto.createHash("sha256").update(t).digest("hex");
@@ -82,7 +82,7 @@ export const logout = (_req, res) => {
 
 export const me = handle("me", async (req, res) => {
     const user = await User.findById(req.userId);
-    if (!user) {
+    if (!user || isStale(req, user)) {
         clearSession(res);
         return res.status(401).json({ message: "Please log in" });
     }
